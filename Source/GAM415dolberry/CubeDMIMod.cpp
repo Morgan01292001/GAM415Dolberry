@@ -4,6 +4,8 @@
 #include "CubeDMIMod.h"
 #include "GAM415dolberryCharacter.h"
 #include "Kismet/KismetMathLibrary.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraComponent.h"
 // Sets default values
 ACubeDMIMod::ACubeDMIMod()
 {
@@ -49,11 +51,17 @@ void ACubeDMIMod::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* Ot
 		float ranNumY = UKismetMathLibrary::RandomFloatInRange(0.0f, 1.0f);
 		float ranNumZ = UKismetMathLibrary::RandomFloatInRange(0.0f, 1.0f);
 
-		FVector4 randColor = FVector4(ranNumX, ranNumY, ranNumZ, 1.0f);
+		FLinearColor randColor = FLinearColor(ranNumX, ranNumY, ranNumZ, 1.0f);
 		if (dmiMat)
 		{
 			dmiMat->SetVectorParameterValue("Color", randColor);
 			dmiMat->SetScalarParameterValue("Darkness", ranNumX);
+			// morgan: m3: added 
+			if (colorP) {
+				UNiagaraComponent* particleComp = UNiagaraFunctionLibrary::SpawnSystemAttached(colorP, OtherComp, NAME_None, FVector(0.f), FRotator(0.f), EAttachLocation::KeepRelativeOffset, true);
+				particleComp->SetNiagaraVariableLinearColor(FString("RandColor"), randColor);
+
+			}
 		}
 	}
 }
