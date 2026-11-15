@@ -27,6 +27,22 @@ class GAM415DOLBERRY_API AShooterProjectile : public AActor
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
 	UProjectileMovementComponent* ProjectileMovement;
 
+	UPROPERTY(EditAnywhere)
+	UStaticMeshComponent* ballMesh;
+
+	UPROPERTY(EditAnywhere)
+	UMaterial* baseMat;
+
+	// morgan: 3 UPROPERTYs added
+	UPROPERTY()
+	FLinearColor randColor; // Original randColor declared in BeginPlay, now used for decal color in NotifyHit
+
+	UPROPERTY(EditAnywhere)
+	UMaterialInterface* projMat;
+
+	UPROPERTY()
+	UMaterialInstanceDynamic* dmiMat;
+
 protected:
 
 	/** Loudness of the AI perception noise done by this projectile on hit */
