@@ -16,6 +16,7 @@
 #include "TimerManager.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraComponent.h"
+#include "PerlinProcTerrain.h"
 
 AShooterProjectile::AShooterProjectile()
 {
@@ -108,7 +109,7 @@ void AShooterProjectile::NotifyHit(class UPrimitiveComponent* MyComp, AActor* Ot
 		Destroy();
 	}
 
-	// morgan: added statement and includes
+	// morgan: m2: added statement and includes
 	if (Other != nullptr) {
 		if (colorP) {
 			UNiagaraComponent* particleComp = UNiagaraFunctionLibrary::SpawnSystemAttached(colorP, MyComp, NAME_None, FVector(-20.f, 0.f, 0.f), FRotator(0.f), EAttachLocation::KeepRelativeOffset, true);
@@ -124,6 +125,12 @@ void AShooterProjectile::NotifyHit(class UPrimitiveComponent* MyComp, AActor* Ot
 
 		MatInstance->SetVectorParameterValue("Color", randColor);
 		MatInstance->SetScalarParameterValue("Frame", frameNum);
+
+		//morgan: Procedural Terrain Part 2 4:07
+		APerlinProcTerrain* procTerrain = Cast<APerlinProcTerrain>(Other);
+		if (procTerrain) {
+			procTerrain->AlterMesh(Hit.ImpactPoint);
+		}
 	}
 }
 
