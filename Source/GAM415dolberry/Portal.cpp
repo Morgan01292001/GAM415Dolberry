@@ -14,6 +14,7 @@ APortal::APortal()
 	// morgan: Portal Part 1 4:40
 	mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	boxComp = CreateDefaultSubobject<UBoxComponent>(TEXT("Box Comp"));
+	// Create a camera component for the paired portal view.
 	sceneCapture = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("Capture"));
 	// morgan: Portal Part 2 9:00 trying to fix teleport offset.
 	rootArrow = CreateDefaultSubobject<UArrowComponent>(TEXT("Root Arrow"));
@@ -56,7 +57,7 @@ void APortal::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherA
 	AShooterCharacter* playerChar = Cast<AShooterCharacter>(OtherActor);
 	if (playerChar && otherPortal && !playerChar->isTeleporting)
 	{
-		// teleport the player to the other portal's location
+		// Teleport overlapping players to the paired portal.
 		playerChar->isTeleporting = true; // probably to prevent multiple teleports in a single frame
 		FVector loc = otherPortal->rootArrow->GetComponentLocation();
 		playerChar->SetActorLocation(loc);
@@ -82,6 +83,8 @@ void APortal::UpdatePortals()
 	FRotator camRot = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)->GetTransformComponent()->GetComponentRotation();
 	FVector combinedLoc = camLoc + loc;
 
+	// Position the capture camera relative to the paired portal.
+	// This method captures things between the portal and portal's camera. I wonder how to fix this?
 	sceneCapture->SetWorldLocationAndRotation(combinedLoc, camRot);
 }
 

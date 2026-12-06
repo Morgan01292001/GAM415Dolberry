@@ -28,6 +28,7 @@ void ACubeDMIMod::BeginPlay()
 
 	if (baseMat)
 	{
+		// Create a dynamic material instance for runtime customization.
 		dmiMat = UMaterialInstanceDynamic::Create(baseMat, this);
 	}
 	if (cubeMesh) {
@@ -47,6 +48,7 @@ void ACubeDMIMod::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* Ot
 	AGAM415dolberryCharacter* overlappedActor = Cast<AGAM415dolberryCharacter>(OtherActor);
 
 	if (overlappedActor) {
+		// Generate a random color for each overlap event.
 		float ranNumX = UKismetMathLibrary::RandomFloatInRange(0.0f, 1.0f);
 		float ranNumY = UKismetMathLibrary::RandomFloatInRange(0.0f, 1.0f);
 		float ranNumZ = UKismetMathLibrary::RandomFloatInRange(0.0f, 1.0f);
@@ -54,11 +56,13 @@ void ACubeDMIMod::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* Ot
 		FLinearColor randColor = FLinearColor(ranNumX, ranNumY, ranNumZ, 1.0f);
 		if (dmiMat)
 		{
+			// Apply the generated color to the cube material.
 			dmiMat->SetVectorParameterValue("Color", randColor);
 			dmiMat->SetScalarParameterValue("Darkness", ranNumX);
 			// morgan: m3: added 
 			if (colorP) {
 				UNiagaraComponent* particleComp = UNiagaraFunctionLibrary::SpawnSystemAttached(colorP, OtherComp, NAME_None, FVector(0.f), FRotator(0.f), EAttachLocation::KeepRelativeOffset, true);
+				// Pass the generated color into the Niagara effect.
 				particleComp->SetNiagaraVariableLinearColor(FString("RandColor"), randColor);
 
 			}

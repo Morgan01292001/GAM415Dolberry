@@ -40,6 +40,7 @@ public:
 	UArrowComponent* rootArrow;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	// Render target receives the captured portal scene.
 	UTextureRenderTarget2D* renderTarget;
 
 	UPROPERTY(EditAnywhere)

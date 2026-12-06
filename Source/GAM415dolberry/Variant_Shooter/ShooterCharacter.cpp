@@ -206,6 +206,7 @@ FVector AShooterCharacter::GetWeaponTargetLocation()
 	FCollisionQueryParams QueryParams;
 	QueryParams.AddIgnoredActor(this);
 
+	// Raytrace determines where the projectile should aim.
 	GetWorld()->LineTraceSingleByChannel(OutHit, Start, End, ECC_Visibility, QueryParams);
 
 	// return either the impact point or the trace end

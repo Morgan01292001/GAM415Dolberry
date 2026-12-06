@@ -49,7 +49,9 @@ void AShooterProjectile::BeginPlay()
 {
 	Super::BeginPlay();
 	// morgan: added 4 lines
+	// Generate a random color for this projectile instance.
 	randColor = FLinearColor(UKismetMathLibrary::RandomFloatInRange(0.f, 1.f), UKismetMathLibrary::RandomFloatInRange(0.f, 1.f), UKismetMathLibrary::RandomFloatInRange(0.f, 1.f), 1.f);
+	// Create a dynamic material instance for projectile customization.
 	dmiMat = UMaterialInstanceDynamic::Create(projMat, this);
 	ballMesh->SetMaterial(0, dmiMat);
 	dmiMat->SetVectorParameterValue("ProjColor", randColor);
@@ -112,7 +114,9 @@ void AShooterProjectile::NotifyHit(class UPrimitiveComponent* MyComp, AActor* Ot
 	// morgan: m2: added statement and includes
 	if (Other != nullptr) {
 		if (colorP) {
-			UNiagaraComponent* particleComp = UNiagaraFunctionLibrary::SpawnSystemAttached(colorP, MyComp, NAME_None, FVector(-20.f, 0.f, 0.f), FRotator(0.f), EAttachLocation::KeepRelativeOffset, true);
+			//particles were shooting into the wall. Changed rotation here.
+			UNiagaraComponent* particleComp = UNiagaraFunctionLibrary::SpawnSystemAttached(colorP, MyComp, NAME_None, FVector(-20.f, 0.f, 0.f), (-Hit.ImpactNormal).Rotation(), EAttachLocation::KeepRelativeOffset, true);
+			// Pass projectile color into the Niagara impact particles.
 			particleComp->SetNiagaraVariableLinearColor(FString("RandomColor"), randColor);
 			ballMesh->DestroyComponent();
 			CollisionComponent->BodyInstance.SetCollisionProfileName("NoCollision");
@@ -120,6 +124,7 @@ void AShooterProjectile::NotifyHit(class UPrimitiveComponent* MyComp, AActor* Ot
 
 		float frameNum = UKismetMathLibrary::RandomFloatInRange(0.f, 3.f);
 
+		// Spawn an impact decal aligned with the hit surface.
 		auto Decal = UGameplayStatics::SpawnDecalAtLocation(GetWorld(), baseMat, FVector(UKismetMathLibrary::RandomFloatInRange(20.f, 40.f)), Hit.Location, Hit.Normal.Rotation(), 0.f);
 		auto MatInstance = Decal->CreateDynamicMaterialInstance();
 
@@ -129,6 +134,7 @@ void AShooterProjectile::NotifyHit(class UPrimitiveComponent* MyComp, AActor* Ot
 		//morgan: Procedural Terrain Part 2 4:07
 		APerlinProcTerrain* procTerrain = Cast<APerlinProcTerrain>(Other);
 		if (procTerrain) {
+			// Use the projectile impact point to modify terrain.
 			procTerrain->AlterMesh(Hit.ImpactPoint);
 		}
 	}

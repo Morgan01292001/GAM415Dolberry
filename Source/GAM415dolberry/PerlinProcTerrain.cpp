@@ -38,6 +38,7 @@ void APerlinProcTerrain::Tick(float DeltaTime)
 // This function will alter the mesh during runtime. It will lower the vertices within the radius by a certain depth.
 void APerlinProcTerrain::AlterMesh(FVector impactPoint)
 {
+	// Lower nearby terrain vertices around the impact point.
 	for (int i = 0; i < Vertices.Num(); i++)
 	{
 		FVector tempVector = impactPoint - this->GetActorLocation();
@@ -56,8 +57,9 @@ void APerlinProcTerrain::CreateVertices()
 	{
 		for (int y = 0; y <= YSize; y++)
 		{
+			// Generate vertex heights using two-dimensional Perlin noise.
 			float z = FMath::PerlinNoise2D(FVector2D(x * NoiseScale + 0.1, y * NoiseScale + 0.1)) * ZMultiplier;
-			GEngine->AddOnScreenDebugMessage(-1, 999.0f, FColor::Yellow, FString::Printf(TEXT("Z %f"), z));
+			// GEngine->AddOnScreenDebugMessage(-1, 999.0f, FColor::Yellow, FString::Printf(TEXT("Z %f"), z));
 			Vertices.Add(FVector(x * Scale, y * Scale, z));
 			UV0.Add(FVector2D(x * UVScale, y * UVScale));
 			//Normals.Add(FVector(0, 0, 1));
